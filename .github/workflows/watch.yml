@@ -44,7 +44,7 @@ jobs:
         env:
           OVH_WATCH_TG_BOT: ${{ secrets.OVH_WATCH_TG_BOT }}
           OVH_WATCH_TG_CHAT: ${{ secrets.OVH_WATCH_TG_CHAT }}
-          NOTIFY_STATUS: ${{ inputs.notify_status || 'false' }}
+          NOTIFY_STATUS: ${{ github.event.inputs.notify_status || 'false' }}
         run: node watch.mjs
 
       - name: Save notification cache
