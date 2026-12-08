@@ -1,0 +1,52 @@
+name: OVH Germany Stock Watch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      notify_status:
+        description: "Send status message to Telegram even if out of stock"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ovh-stock-watch
+  cancel-in-progress: false
+
+jobs:
+  check-stock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore notification cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: ovh-stock-state-${{ github.run_id }}
+          restore-keys: |
+            ovh-stock-state-
+
+      - name: Check OVH Germany availability
+        env:
+          OVH_WATCH_TG_BOT: ${{ secrets.OVH_WATCH_TG_BOT }}
+          OVH_WATCH_TG_CHAT: ${{ secrets.OVH_WATCH_TG_CHAT }}
+          NOTIFY_STATUS: ${{ inputs.notify_status || 'false' }}
+        run: node watch.mjs
+
+      - name: Save notification cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: ovh-stock-state-${{ github.run_id }}
